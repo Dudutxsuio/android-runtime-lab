@@ -37,5 +37,26 @@ for ((i=1;i<=10;i++)); do
   echo "adb_sample=$i ms=$(( $(date +%s%3N)-t ))"
 done
 ad shell am start -W -a android.settings.SETTINGS
-ad shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -F com.android.settings
+# Bounded observation: preserve the command status, latency and byte count,
+# not the raw activity dump in the public console.
+foreground_probe(){
+  local dump attempt t rc bytes matches
+  dump=$(mktemp)
+  for ((attempt=1;attempt<=5;attempt++)); do
+    t=$(date +%s%3N)
+    if ad shell dumpsys activity activities > "$dump" 2>&1; then rc=0; else rc=$?; fi
+    bytes=$(wc -c < "$dump")
+    matches=0
+    if ((rc==0)); then
+      matches=$(grep -E '(^|[[:space:]])(topResumedActivity|mResumedActivity|ResumedActivity)[[:space:]:=]' "$dump" | grep -Ec '(^|[[:space:]])com[.]android[.]settings/' || true)
+    fi
+    printf 'foreground_attempt=%s rc=%s ms=%s bytes=%s matches=%s\n' "$attempt" "$rc" "$(( $(date +%s%3N)-t ))" "$bytes" "$matches"
+    if ((rc==0 && matches>0)); then rm -f "$dump"; return 0; fi
+    if ((attempt<5)); then sleep 2; fi
+  done
+  rm -f "$dump"
+  echo 'foreground_not_verified (no ANR inference)' >&2
+  return 1
+}
+foreground_probe
 printf 'L0 boot, shell and settings activity observed. No private app tested.\n'
