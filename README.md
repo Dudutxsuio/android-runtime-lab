@@ -1,1 +1,2 @@
-# android-runtime-lab
+# Android infrastructure L0
+A manual, bounded synthetic infrastructure probe for an Android emulator on a standard GitHub-hosted Linux runner. No private app, external account, credentials, private artifact, user data, caching or uploaded report is required. The console contains generic machine and test metrics only. No paid runner is selected. Review action versions and repository visibility before publishing or dispatching. License selection is pending owner review. No run is claimed until executed on GitHub. This test does not validate application behavior or physical devices.
