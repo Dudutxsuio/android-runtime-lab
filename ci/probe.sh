@@ -36,7 +36,6 @@ for ((i=1;i<=10;i++)); do
   t=$(date +%s%3N); [[ "$(ad shell echo synthetic | tr -d '\r')" == synthetic ]]
   echo "adb_sample=$i ms=$(( $(date +%s%3N)-t ))"
 done
-ad shell am start -W -a android.settings.SETTINGS
-# Independent read-only diagnostic; strict gate.
-python3 ci/focus_probe.py
+# Observe provisioning and display before launch; strict gate.
+python3 ci/postboot_probe.py
 printf 'L0 boot, shell and settings activity observed. No private app tested.\n'
