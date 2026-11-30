@@ -1,0 +1,40 @@
+name: Android infrastructure L3
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-l0
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0
+          df -h "$HOME"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools emulator system-images;android-35;google_apis;x86_64 platforms;android-35 build-tools;35.0.0
+      - name: Extend disposable fixture for L3
+        run: python3 ci/prepare_l3_fixture.py
+      - name: Build synthetic fixture
+        run: bash ci/build_fixture.sh "$RUNNER_TEMP/synthetic.apk"
+      - name: Run L0 through L3 on one emulator
+        env:
+          RUN_L12: '1'
+          RUN_L3: '1'
+        run: |
+          export FIXTURE_APK="$RUNNER_TEMP/synthetic.apk"
+          bash ci/probe.sh

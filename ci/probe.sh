@@ -42,3 +42,7 @@ printf 'L0 boot, shell and settings activity observed. No private app tested.\n'
 if [[ "${RUN_L12:-0}" == 1 ]]; then
   python3 ci/l12_probe.py "$pid" "$FIXTURE_APK"
 fi
+if [[ "${RUN_L3:-0}" == 1 ]]; then
+  [[ "${RUN_L12:-0}" == 1 ]]
+  python3 ci/l3_probe.py "$pid"
+fi
